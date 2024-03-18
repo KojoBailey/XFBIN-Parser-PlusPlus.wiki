@@ -10,10 +10,10 @@ The other option this tool will support (eventually) is **Lua scripting**. Altho
 
 As time goes on, maybe people will release guides on creating DLLs for this tool with languages like Rust, Python, and even C itself; but for now, I can only really speak for C++. So...
 
-## Creating DLL Plugins with C++
+# Creating DLL Plugins with C++
 Firstly, I should mention that although C++ appears daunting for a lot of non-programmers, the small library (`dll.h`) I've created around the creation of DLLs for this tool specifically makes it a lot easier in my opinion; so in other words, give it a try!
 
-Here is a working example for unpacking the *All-Star Battle R* `sndcmnparam` data:
+Here is a working example for unpacking the *All-Star Battle R* `sndcmnparam` data, which I believe isn't too difficult to follow:
 ```cpp
 const char* Unpack(const char* data) {
     /* GLOBALS */
@@ -46,4 +46,8 @@ const char* Unpack(const char* data) {
 ```
 Currently, I can still see ways it can be made more intuative, which I'll aim to resolve using C++'s amazing `class` features.
 
-For more information, refer to the Creating C++ DLL Plugins guide on this wiki.
+## Defining Metadata
+
+## Unpacking
+
+## Repacking
