@@ -63,7 +63,80 @@ I also include `src/logger.cpp` from the tool's source code for the sake of debu
 Next, to set up your CPP file, you can copy the following template from [TBA]. It contains the recommended structure of your CPP file, with the functions and whatnot ready for you.
 
 ## Defining Metadata
+First and most crucial is the `Get_Plugin_Metadata()` function. Instead of searching for plugins by name, which would be incredibly unreliable, the tool instead checks each DLL individually until it finds (or doesn't find) one that matches the intended game and type of `nuccChunkBinary` data.
+
+The basic structure of this function is as follows:
+```cpp
+plugin_metadata Get_Plugin_Metadata() {
+    std::vector<std::string> games = { /* games */ };
+    std::vector<std::string> paths = { /* paths */ };
+    return Create_Metadata(games, paths);
+}
+```
+
+The return value, `plugin_metadata` is a struct which the `Create_Metadata()` function automatically reads to, copying the `std::vector<std::string>` values to `const char**` and `size_t` for C instead.
+
+```cpp
+// From dll.h
+struct plugin_metadata {
+    const char** games;
+	size_t games_count;
+    const char** paths;
+	size_t paths_count;
+};
+``` 
+
+Because of this, defining basic metadata is very simple. For example:
+```cpp
+plugin_metadata Get_Plugin_Metadata() {
+    std::vector<std::string> games = { "ASB", "EOH", "ASBR" };
+    std::vector<std::string> paths = { "PlayerColorParam.bin", "playerColorParam.bin" };
+    return Create_Metadata(games, paths);
+}
+```
+
+Here is the official list of game IDs and their corresponding games. They may differ a bit from what communities actually use, but the goal here is consistency:
+* `ASB` → *[JoJo's Bizarre Adventure: All-Star Battle](https://jojomodding.miraheze.org/wiki/All-Star_Battle)*
+* `EOH` → *[JoJo's Bizarre Adventure: Eyes of Heaven](https://jojomodding.miraheze.org/wiki/Eyes_of_Heaven)*
+* `ASBR` → *[JoJo's Bizarre Adventure: All-Star Battle R](https://jojomodding.miraheze.org/wiki/All-Star_Battle_R)*
+* `NSUNS3` → *[Naruto Shippuden: Ultimate Ninja Storm 3](https://en.wikipedia.org/wiki/Naruto_Shippuden:_Ultimate_Ninja_Storm_3)*
+* `NSUNSR` → *[Naruto Shippuden: Ultimate Ninja Storm Revolution](https://en.wikipedia.org/wiki/Naruto_Shippuden:_Ultimate_Ninja_Storm_Revolution)*
+* `NSUNS4` → *[Naruto Shippuden: Ultimate Ninja Storm 4](https://en.wikipedia.org/wiki/Naruto_Shippuden:_Ultimate_Ninja_Storm_4)*
+* `NXBUNSC` → *[NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](https://en.wikipedia.org/wiki/Naruto:_Ultimate_Ninja#Naruto_x_Boruto:_Ultimate_Ninja_Storm_Connections)*
+
+Feel free to request more game support. Obviously, only games that use XFBINs are applicable.
+
+In the case of some games, particularly the more recent ones, there are versions of some files that are updated in each game version. Because of this, you can use the `Regex_Add_Paths()` to avoid having to type out each path individually. For example:
+```cpp
+plugin_metadata Get_Plugin_Metadata() {
+    std::vector<std::string> games = { "ASBR" };
+
+    std::vector<std::string> paths;
+    std::vector<std::string> regex_paths = {
+        "cmnparam/bin/XXX/battle.bin",
+        "cmnparam/bin/XXX/commse0.bin",
+        "cmnparam/bin/XXX/gimmick.bin",
+        "cmnparam/bin/XXX/player.bin",
+        "cmnparam/bin/XXX/sd01a_mob.bin",
+        "cmnparam/bin/XXX/sd02a_mob.bin",
+        "cmnparam/bin/XXX/sd03b_mob.bin",
+        "cmnparam/bin/XXX/sd04a_mob.bin",
+        "cmnparam/bin/XXX/sd04b_mob.bin",
+        "cmnparam/bin/XXX/sd05a_mob.bin",
+        "cmnparam/bin/XXX/sd06a_mob.bin",
+        "cmnparam/bin/XXX/sd06b_mob.bin",
+        "cmnparam/bin/XXX/sd07a_mob.bin",
+        "cmnparam/bin/XXX/sd08a_mob.bin"
+    };
+    std::vector<std::string> supported_versions = {"100", "110", "130", "140", "150", "160", "170", "200", "210", "220", "230"};
+    Regex_Add_Paths(paths, regex_paths, supported_versions);
+
+    return Create_Metadata(games, paths);
+}
+```
 
 ## Unpacking
 
 ## Repacking
+
+## Sharing the DLL
