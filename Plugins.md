@@ -1,0 +1,49 @@
+A common issue among many parser tools is that their file support is limited to what the tool is **compiled to have** - i.e. adding support for other files requires an update to the entire tool, which usually depends on the person who originally created it.
+
+Therefore, the only parsing this tool is hard-coded to actually do is for the **common structure** of all CyberConnect2 XFBIN files. For unpacking and repacking XFBIN binary chunk data (known internally as `nuccChunkBinary`), external **plugins** are used instead to be downloaded separately. This means that:
+1. File support can be added to the tool by **anyone** at **any time** without re-releasing the entire tool, meaning it's much easier for anyone to contribute indirectly.
+2. Users only need to **download what they actually need**, and the main tool itself is fairly lightweight as a result. This will only become more apparent as more and more file support is added - particularly for a variety of CyberConnect2 games, as one user is unlikely to need support for them all.
+
+For the **DLL ([Dynamic-Link Library](https://en.wikipedia.org/wiki/Dynamic-link_library)) plugins**, the tool has a **C interface**, meaning it supports DLLs compiled from **any compiler** and even **any language** as long as the data types they return work with the C programming language (which most languages should support because C is everywhere, obvious or not).
+
+The other option this tool will support (eventually) is **Lua scripting**. Although it'll be a lot more limited than using DLLs, it will do just fine for basic data structures and will also be both a lot lighter and easier to edit!
+
+As time goes on, maybe people will release guides on creating DLLs for this tool with languages like Rust, Python, and even C itself; but for now, I can only really speak for C++. So...
+
+## Creating DLL Plugins with C++
+Firstly, I should mention that although C++ appears daunting for a lot of non-programmers, the small library (`dll.h`) I've created around the creation of DLLs for this tool specifically makes it a lot easier in my opinion; so in other words, give it a try!
+
+Here is a working example for unpacking the *All-Star Battle R* `sndcmnparam` data:
+```cpp
+const char* Unpack(const char* data) {
+    /* GLOBALS */
+    chunk_data = data;
+    chunk_pos = 0;
+
+    /* DEFINE VARIABLES */
+        using std::endian::big;
+        using std::endian::little;
+
+        auto size = Parse<uint32>(big); // big → Total file size.
+        auto count = Parse<uint16>(little); // little → Entry count.
+
+        std::vector<string> entries; // List of audio name IDs.
+        for (auto i = 0; i < count; i++) {
+            entries.push_back(Parse<string>(32));
+        }
+
+    /* DEFINE JSON */
+        json output_json = {
+            {"Entry Count", count}
+        };
+        for (auto i = 0; i < count; i++) {
+            output_json["Entry " + str(i + 1)] = entries[i];
+        }
+
+    /* Allocate memory for string and return. */
+    return JSON_to_C_Str(output_json);
+}
+```
+Currently, I can still see ways it can be made more intuative, which I'll aim to resolve using C++'s amazing `class` features.
+
+For more information, refer to the Creating C++ DLL Plugins guide on this wiki.
