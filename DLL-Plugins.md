@@ -8,9 +8,21 @@ For the **DLL ([Dynamic-Link Library](https://en.wikipedia.org/wiki/Dynamic-link
 
 The other option this tool will support (eventually) is **Lua scripting**. Although it'll be a lot more limited than using DLLs, it will do just fine for basic data structures and will also be both a lot lighter and easier to edit!
 
-As time goes on, maybe people will release guides on creating DLLs for this tool with languages like Rust, Python, and even C itself; but for now, I can only really speak for C++. So...
+As time goes on, maybe people will release guides on creating DLLs for this tool with languages like Rust, Python, and even C itself; but for now, I can only really speak for C++.
 
-# Creating DLL Plugins with C++
+# List of Variables & Functions
+The following are all the functions you can use from `dll.h` to ease the DLL-creation process.
+
+## Main Functions
+These functions are entry points for the tool, called by the tool.
+<details><summary><b>Get_Plugin_Metadata()</b></summary>
+
+```cpp
+plugin_metadata Get_Plugin_Metadata();
+```
+</details>
+
+# Step-by-Step Guide
 Firstly, I should mention that although C++ appears daunting for a lot of non-programmers, the small library (`dll.h`) I've created around the creation of DLLs for this tool specifically makes it a lot easier in my opinion; so in other words, give it a try!
 
 Here is a working example for unpacking the *All-Star Battle R* `sndcmnparam` data, which I believe isn't too difficult to follow:
