@@ -129,14 +129,21 @@ plugin_metadata Get_Plugin_Metadata() {
         "cmnparam/bin/XXX/sd08a_mob.bin"
     };
     std::vector<std::string> supported_versions = {"100", "110", "130", "140", "150", "160", "170", "200", "210", "220", "230"};
-    Regex_Add_Paths(paths, regex_paths, supported_versions);
+    Regex_Add_Paths(paths, "XXX", regex_paths, supported_versions);
 
     return Create_Metadata(games, paths);
 }
 ```
+This will replace all instances of `"XXX"` with each supported version and add those to the `paths` vector (e.g. one value might be `"cmnparam/bin/170/player.bin"`).
+
+The paths in question are the file paths found inside XFBIN files.
+
+More specific information on all these variables and functions can be found in [TBA]. Also, as always, you are free to do whatever custom code you want to get to your wanted result. In that case though, if there's something useful that could be added to `dll.h`, please let me know.
 
 ## Unpacking
 
 ## Repacking
+
+## Documentation
 
 ## Sharing the DLL
