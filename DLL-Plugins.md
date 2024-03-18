@@ -14,11 +14,121 @@ As time goes on, maybe people will release guides on creating DLLs for this tool
 The following are all the functions you can use from `dll.h` to ease the DLL-creation process.
 
 ## Main Functions
-These functions are entry points for the tool, called by the tool.
+These functions are entry points for the tool, called by the tool. This is where the plugin authors will write most of their code.
 <details><summary><b>Get_Plugin_Metadata()</b></summary>
 
+* **What?** → Returns a `plugin_metadata` struct object with information about the DLL plugin itself.
+* **Why?** → So the tool knows whether the plugin matches the input file or not.
 ```cpp
 plugin_metadata Get_Plugin_Metadata();
+```
+</details>
+<details><summary><b>Unpack()</b></summary>
+
+* **What?** → Instructions for how to unpack/deserialise/decode the plugin's corresponding `nuccChunkBinary` data to JSON.
+```cpp
+const char* Unpack(const char* binary_data);
+```
+</details>
+<details><summary><b>Repack()</b></summary>
+
+* **What?** → Instructions for how to repack/serialise/encode the plugin's corresponding JSON data to `nuccChunkBinary`.
+```cpp
+const char* Repack(const char* json_data);
+```
+</details>
+
+## Returning
+These simply handle the transferral of your C++ data types to C-compatible data types.
+<details><summary><b>struct plugin_metadata</b></summary>
+
+* **What?** → A struct containing array data for which games and paths the plugin is for, and the sizes for those arrays.
+* **Why?** → The tool will use this data to determine which plugins are for which games and binary paths.
+```cpp
+struct plugin_metadata {
+    const char** games;
+	size_t games_count;
+    const char** paths;
+	size_t paths_count;
+};
+```
+</details>
+<details><summary><b>Create_Metadata()</b></summary>
+
+* **What?** → Creates and returns a `plugin_metadata` struct object, transferring `std::vector<std::string` supported game and path data to `const char**` and `size_t` on the heap (dynamically-allocated).
+* **Why?** → So the tool knows whether the plugin matches the input file or not.
+```cpp
+plugin_metadata Create_Metadata(std::vector<std::string>& v_games, std::vector<std::string>& v_paths) {
+    plugin_metadata metadata;
+    metadata.games_count = v_games.size(); // Store number of items in `v_games`.
+    metadata.games = new const char*[metadata.games_count]; // Create an array to store the list of supported games within.
+    for (auto i = 0; i < metadata.games_count; i++) {
+        std::string& item = v_games[i];
+        char* c_str = new char[item.length() + 1];
+        std::strcpy(c_str, item.c_str());
+        metadata.games[i] = c_str;
+    }
+    metadata.paths_count = v_paths.size(); // Store number of items in `v_paths`.
+    metadata.paths = new const char*[metadata.paths_count]; // Create an array to store the list of supported paths within.
+    for (auto i = 0; i < metadata.paths_count; i++) {
+        std::string& item = v_paths[i];
+        char* c_str = new char[item.length() + 1];
+        std::strcpy(c_str, item.c_str());
+        metadata.paths[i] = c_str;
+    }
+    return metadata;
+}
+```
+</details>
+<details><summary><b>JSON_to_C_Str()</b></summary>
+
+* **What?** → Dumps JSON data to a dynamically-allocated C string and returns it.
+* **Why?** → The tool will convert this back to JSON on the other end.
+```cpp
+char* JSON_to_C_Str(json& json_obj) {
+    char* json_str = (char*)malloc(json_obj.dump().length() + 1); // Allocate the JSON string to the heap.
+    strcpy(json_str, json_obj.dump().c_str());
+    return json_str;
+}
+```
+</details>
+<details><summary><b>Clean_Up()</b></summary>
+
+* **What?** → Called by the tool, frees memory on the heap from all the pointers returned by the main plugin functions.
+* **Why?** → Prevents memory leaks. This function is only to be called by the tool itself.
+```cpp
+void Clean_Up(const char** a_ptrs, int a_size, const char** b_ptrs, int b_size, const char* json_ptr) {
+    for (int i = 0; i < a_size; i++) {
+        delete(a_ptrs[i]);
+    }
+    delete(a_ptrs);
+    for (int i = 0; i < b_size; i++) {
+        delete(b_ptrs[i]);
+    }
+    delete(b_ptrs);
+    delete(json_ptr);
+}
+```
+</details>
+
+## Parsing
+These are involved in the parsing of data.
+
+<details><summary><b>Custom Types</b></summary>
+
+* **Why?** → Mostly just short-handing existing C/C++ types for ease and clarity.
+```cpp
+void Clean_Up(const char** a_ptrs, int a_size, const char** b_ptrs, int b_size, const char* json_ptr) {
+    for (int i = 0; i < a_size; i++) {
+        delete(a_ptrs[i]);
+    }
+    delete(a_ptrs);
+    for (int i = 0; i < b_size; i++) {
+        delete(b_ptrs[i]);
+    }
+    delete(b_ptrs);
+    delete(json_ptr);
+}
 ```
 </details>
 
