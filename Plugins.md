@@ -44,7 +44,23 @@ const char* Unpack(const char* data) {
     return JSON_to_C_Str(output_json);
 }
 ```
-Currently, I can still see ways it can be made more intuative, which I'll aim to resolve using C++'s amazing `class` features.
+Currently, I can still see ways it can be made more intuative, which I'll aim to resolve using C++'s amazing `class` features soon enough.
+
+The following documentation is how to use my `dll.h` header to easily and effectively create DLL plugins for the tool. If you have suggestions for how the header or this system can be improved, feel free to shoot me them! I want to get this as perfect and consistent as possible.
+
+## Getting Started...
+First of all, you'll need to download `dll.h`. For now at least, this is a completely-standalone file that doesn't require the rest of the tool's source code to compile. You will, however, need the C++ standard library of course.
+
+I use the GCC compiler with the following console command to compile:
+```gcc
+g++ src/files/plugins/[file].cpp src/logger.cpp -o sndcmnparam.dll -shared -std=c++23
+```
+
+Notice that I use **C++23**, which is primarily for the use of `std::byteswap` (converting to different endians). If for whatever reason you don't have access to C++23, you may want to consider downloading GCC. Otherwise, I may release a version of the header that only depends on nothing later than C++17 at some point.
+
+I also include `src/logger.cpp` from the tool's source code for the sake of debugging, although you don't need to if you don't want to.
+
+Next, to set up your CPP file, you can copy the following template from [TBA]. It contains the recommended structure of your CPP file, with the functions and whatnot ready for you.
 
 ## Defining Metadata
 
